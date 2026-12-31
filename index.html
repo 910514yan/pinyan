@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>專屬調香師・每日氣候穿香顧問（5支典藏版）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            salonBg: '#F8F6F2',
+            salonSurface: '#EFECE6',
+            ink: '#1E1E1E',
+            charcoal: '#4A4742',
+            brass: '#9A7B4F',
+            mfkSilver: '#5A6D7C',
+            redwood: '#7E4E38',
+            orpheon: '#2C3545',
+            yoshiGray: '#6E7370',
+            yoshiOrange: '#D97742'
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F6F2;
+      color: #1E1E1E;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .serif-title {
+      font-family: 'Noto Serif TC', serif;
+    }
+    .salon-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(154, 123, 79, 0.2);
+      box-shadow: 0 10px 30px -12px rgba(30, 30, 30, 0.08);
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      background: #E2DDD3;
+      height: 6px;
+      border-radius: 999px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #1E1E1E;
+      border: 2px solid #9A7B4F;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    .btn-tap {
+      transition: all 0.16s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn-tap:active {
+      transform: scale(0.96);
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-yoshiOrange/20 selection:text-ink">
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3 max-w-sm">
+    <div class="bg-ink text-salonBg px-4 py-3 rounded-xl shadow-2xl border border-brass/70 flex items-center gap-3 text-xs sm:text-sm">
+      <span id="toastIcon" class="text-base">✨</span>
+      <span id="toastMsg" class="font-medium leading-snug">系統已就緒</span>
+    </div>
+  </div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-[#F8F6F2]/95 backdrop-blur-md border-b border-brass/20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-ink text-salonBg flex items-center justify-center serif-title font-bold text-lg border border-brass flex-shrink-0">
+            香
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] uppercase tracking-[0.18em] text-brass font-semibold">15-Year Master Perfumer</span>
+              <span id="locationSourceBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-900/10 text-emerald-900 font-semibold border border-emerald-800/20">
+                🏠 預設基地：台中市太平區
+              </span>
+            </div>
+            <h1 class="serif-title text-base sm:text-xl font-bold text-ink tracking-tight">
+              專屬調香師・每日氣候穿香顧問
+            </h1>
+          </div>
+        </div>
+
+        <!-- Weather & Controls -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 sm:gap-3 bg-white px-3.5 py-2.5 rounded-xl border border-brass/25 shadow-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl" id="weatherIcon">☀️</span>
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="headerLocBtn" class="btn-tap text-xs sm:text-sm font-bold text-ink hover:text-brass flex items-center gap-1 bg-salonBg px-2 py-0.5 rounded-md border border-brass/25">
+                  <span>📍</span>
+                  <span id="locationNameText">台中市太平區</span>
+                  <span class="text-[10px] text-brass">▾</span>
+                </button>
+                <span id="dateWeekdayText" class="text-xs text-charcoal font-medium">載入中...</span>
+              </div>
+              <div class="text-[11px] text-charcoal/70 mt-0.5" id="weatherDescText">同步即時氣象中...</div>
+            </div>
+          </div>
+
+          <div class="h-7 w-[1px] bg-brass/20 hidden sm:block"></div>
+
+          <div class="flex items-center gap-3 text-xs">
+            <div>
+              <span class="text-charcoal/60 block text-[10px]">氣溫 / 體感</span>
+              <span class="font-bold text-ink text-sm" id="tempDisplay">25°C</span>
+              <span class="text-brass font-semibold text-xs" id="appTempDisplay">(體感 26°C)</span>
+            </div>
+            <div>
+              <span class="text-charcoal/60 block text-[10px]">濕度</span>
+              <span class="font-bold text-ink text-sm" id="humidityDisplay">60%</span>
+            </div>
+            <div class="hidden md:block">
+              <span class="text-charcoal/60 block text-[10px]">今日高低溫</span>
+              <span class="font-semibold text-ink text-xs" id="minMaxDisplay">18° ~ 26°C</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-salonSurface">
+            <button type="button" id="btnDetectGps" class="btn-tap flex-1 sm:flex-initial justify-center px-3 py-1.5 rounded-lg text-xs font-bold bg-yoshiOrange text-white hover:opacity-90 shadow-sm flex items-center gap-1">
+              <span>📍 偵測裝置位置</span>
+            </button>
+            <button type="button" id="btnToggleLoc" class="btn-tap flex-1 sm:flex-initial justify-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-salonSurface text-ink hover:bg-brass/20 border border-brass/25 flex items-center gap-1">
+              <span>🗺️ 切換地區</span>
+            </button>
+            <button type="button" id="btnToggleSim" class="btn-tap flex-1 sm:flex-initial justify-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-ink text-salonBg hover:bg-charcoal flex items-center gap-1">
+              <span>🎛️ 氣候模擬器</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 1: Location Switcher Drawer -->
+      <div id="locationPanel" class="hidden mt-3 pt-3 border-t border-brass/20 fade-in">
+        <div class="bg-white rounded-xl p-4 border border-brass/30 shadow-md space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-salonSurface">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-ink">🗺️ 切換所在地區與城市氣象</h3>
+              <span id="gpsNoticeText" class="text-xs px-2.5 py-0.5 rounded-md bg-salonBg text-brass font-medium border border-brass/20">
+                目前座標：台中市太平區 (24.1265°N, 120.7153°E)
+              </span>
+            </div>
+            <button type="button" id="btnCloseLoc" class="btn-tap px-2.5 py-1 rounded-lg text-xs font-semibold bg-salonSurface text-charcoal hover:bg-brass/20">
+              收起 ✕
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-7 space-y-2">
+              <span class="text-xs font-semibold text-charcoal block">快速切換常用生活圈：</span>
+              <div class="flex flex-wrap gap-1.5" id="presetLocContainer">
+                <button type="button" data-loc-name="台中市太平區" data-lat="24.1265" data-lon="120.7153" data-tag="預設基地" class="loc-preset-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-semibold bg-salonBg hover:bg-ink hover:text-white text-ink border border-brass/30">🏠 台中市太平區</button>
+                <button type="button" data-loc-name="台中市西區" data-lat="24.1477" data-lon="120.6636" data-tag="台中生活圈" class="loc-preset-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-medium bg-salonBg hover:bg-ink hover:text-white text-ink border border-brass/30">💼 台中市西區</button>
+                <button type="button" data-loc-name="台北市信義區" data-lat="25.0330" data-lon="121.5654" data-tag="北部差旅" class="loc-preset-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-medium bg-salonBg hover:bg-ink hover:text-white text-ink border border-brass/30">🏙️ 台北市信義區</button>
+                <button type="button" data-loc-name="高雄市左營區" data-lat="22.6883" data-lon="120.3089" data-tag="南部差旅" class="loc-preset-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-medium bg-salonBg hover:bg-ink hover:text-white text-ink border border-brass/30">☀️ 高雄市左營區</button>
+                <button type="button" data-loc-name="日本東京" data-lat="35.6762" data-lon="139.6503" data-tag="海外旅遊" class="loc-preset-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-medium bg-salonBg hover:bg-ink hover:text-white text-ink border border-brass/30">🌸 日本東京</button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-2">
+              <span class="text-xs font-semibold text-charcoal block">搜尋台灣鄉鎮市區或全球城市（例如：北屯區、布里斯本、Paris）：</span>
+              <div class="flex gap-1.5">
+                <input id="citySearchInput" type="text" placeholder="輸入地區或城市名稱..." class="flex-1 rounded-lg border border-brass/40 bg-salonBg px-3 py-1.5 text-xs text-ink focus:outline-none focus:border-ink" />
+                <button type="button" id="btnSearchCity" class="btn-tap px-3.5 py-1.5 rounded-lg text-xs font-bold bg-ink text-salonBg hover:bg-charcoal">
+                  搜尋
+                </button>
+              </div>
+              <div id="citySearchStatus" class="text-xs text-charcoal/80 min-h-[1.2rem]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 2: Climate Simulator Drawer -->
+      <div id="simulatorPanel" class="hidden mt-3 pt-3 border-t border-brass/20 fade-in">
+        <div class="bg-white rounded-xl p-4 border border-brass/30 shadow-md space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-salonSurface">
+            <h3 class="text-sm font-bold text-ink">
+              🎛️ 調香師氣候與行程模擬器
+              <span class="text-xs font-normal text-charcoal/70 ml-1">（拉動滑桿或快選情境，即時驗證 5 支香水的動態換將）</span>
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnResetLive" class="btn-tap px-3 py-1 rounded-lg text-xs font-bold bg-emerald-800 text-white hover:bg-emerald-900">
+                🔄 恢復即時天氣
+              </button>
+              <button type="button" id="btnCloseSim" class="btn-tap px-2.5 py-1 rounded-lg text-xs font-semibold bg-salonSurface text-charcoal hover:bg-brass/20">
+                收起 ✕
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Weekday -->
+            <div>
+              <label class="block text-xs font-bold text-charcoal mb-1.5">星期設定</label>
+              <select id="simWeekday" class="w-full rounded-lg border border-brass/40 bg-salonBg px-2.5 py-1.5 text-xs font-semibold text-ink focus:outline-none">
+                <option value="0">星期一（135 東方紅木）</option>
+                <option value="1">星期二（24 MFK 銀）</option>
+                <option value="2">星期三（135 東方紅木）</option>
+                <option value="3">星期四（24 MFK 銀）</option>
+                <option value="4">星期五（135 東方紅木）</option>
+                <option value="5">星期六（假日模式）</option>
+                <option value="6">星期日（假日模式）</option>
+              </select>
+            </div>
+
+            <!-- Air Temp -->
+            <div>
+              <div class="flex justify-between text-xs font-bold text-charcoal mb-1.5">
+                <span>氣溫</span>
+                <span id="simTempVal" class="text-brass">25°C</span>
+              </div>
+              <input id="simTemp" type="range" min="10" max="36" step="0.5" value="25" class="w-full" />
+            </div>
+
+            <!-- Apparent Temp -->
+            <div>
+              <div class="flex justify-between text-xs font-bold text-charcoal mb-1.5">
+                <span>體感溫度</span>
+                <span id="simAppTempVal" class="text-yoshiOrange">26°C</span>
+              </div>
+              <input id="simAppTemp" type="range" min="10" max="38" step="0.5" value="26" class="w-full" />
+            </div>
+
+            <!-- Humidity -->
+            <div>
+              <div class="flex justify-between text-xs font-bold text-charcoal mb-1.5">
+                <span>相對濕度</span>
+                <span id="simHumVal" class="text-brass">60%</span>
+              </div>
+              <input id="simHum" type="range" min="35" max="95" step="1" value="60" class="w-full" />
+            </div>
+
+            <!-- Rain Toggle -->
+            <div>
+              <label class="block text-xs font-bold text-charcoal mb-1.5">降雨狀態</label>
+              <button type="button" id="btnToggleRain" class="btn-tap w-full py-1.5 px-3 rounded-lg text-xs font-semibold border border-brass/30 bg-salonBg text-charcoal">
+                ☀️ 無雨穩定
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Quick Climate Presets -->
+          <div class="pt-2 border-t border-salonSurface flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-charcoal">快選測試情境：</span>
+            <button type="button" data-preset="sunny_1012" class="sim-preset-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-bold bg-yoshiOrange/15 text-yoshiOrange border border-yoshiOrange/40 hover:bg-yoshiOrange hover:text-white">
+              ☀️ 25°C 晴朗週末（1012 主場）
+            </button>
+            <button type="button" data-preset="hot_34" class="sim-preset-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-300 hover:bg-amber-200">
+              🔥 34°C 酷暑高溫
+            </button>
+            <button type="button" data-preset="rain_18" class="sim-preset-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-900 border border-slate-300 hover:bg-slate-300">
+              🌧️ 18°C 濕涼雨天
+            </button>
+            <button type="button" data-preset="cold_14" class="sim-preset-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-100 text-blue-950 border border-blue-300 hover:bg-blue-200">
+              ❄️ 14°C 寒流低溫
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-8">
+
+    <!-- SECTION 1: HERO RECOMMENDATION & 6 SCENARIOS -->
+    <section class="salon-card rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+      <div class="flex flex-col gap-4 pb-5 mb-6 border-b border-brass/20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-brass">TODAY'S BESPOKE SCENT PRESCRIPTION</span>
+            <h2 class="serif-title text-xl sm:text-2xl font-bold text-ink mt-0.5" id="heroHeadline">
+              今日【台中市太平區】即時氣候穿香決策
+            </h2>
+          </div>
+          <span id="climateStatusPill" class="self-start sm:self-auto text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-900">
+            氣候適配分析中
+          </span>
+        </div>
+
+        <!-- 6 Scenario Buttons -->
+        <div class="flex flex-wrap gap-1.5 bg-salonSurface p-1.5 rounded-xl border border-brass/20" id="scenarioBtnGroup">
+          <button type="button" data-scenario="auto" class="scenario-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-bold bg-ink text-salonBg shadow-sm">
+            📅 智慧自動判定
+          </button>
+          <button type="button" data-scenario="focus" class="scenario-btn btn-tap px-2.5 py-1.5 rounded-lg text-xs font-medium text-charcoal hover:bg-white/80">
+            💼 平日靜心 (135)
+          </button>
+          <button type="button" data-scenario="meeting" class="scenario-btn btn-tap px-2.5 py-1.5 rounded-lg text-xs font-medium text-charcoal hover:bg-white/80">
+            ⚡ 平日會議 (24)
+          </button>
+          <button type="button" data-scenario="weekend_day" class="scenario-btn btn-tap px-2.5 py-1.5 rounded-lg text-xs font-medium text-charcoal hover:bg-white/80 flex items-center gap-1">
+            <span>☀️ 假日白天散步／早午餐</span>
+            <span class="px-1.5 py-0.2 rounded bg-yoshiOrange text-white text-[10px] font-bold">NEW</span>
+          </button>
+          <button type="button" data-scenario="weekend_night" class="scenario-btn btn-tap px-2.5 py-1.5 rounded-lg text-xs font-medium text-charcoal hover:bg-white/80">
+            🍷 假日聚餐／晚間約會
+          </button>
+          <button type="button" data-scenario="weekend_home" class="scenario-btn btn-tap px-2.5 py-1.5 rounded-lg text-xs font-medium text-charcoal hover:bg-white/80">
+            🏠 假日居家／獨處放鬆
+          </button>
+        </div>
+      </div>
+
+      <!-- Recommendation Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
+        <!-- Left: Bottle Showcase -->
+        <div class="lg:col-span-4 flex flex-col items-center justify-center bg-gradient-to-b from-white to-salonSurface/60 rounded-2xl p-6 border border-brass/20 relative">
+          <div id="heroRoleBadge" class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-bold text-white bg-ink shadow-sm">
+            今日主戰香
+          </div>
+          <div id="heroNewTag" class="hidden absolute top-3.5 right-3.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-yoshiOrange text-white tracking-wider shadow-sm">
+            NEW 新品
+          </div>
+
+          <div id="heroBottleSvg" class="w-36 h-48 my-3 flex items-center justify-center transition-transform duration-300 hover:scale-105"></div>
+
+          <div class="text-center mt-1">
+            <p id="heroBrand" class="text-[11px] uppercase tracking-[0.16em] text-brass font-bold">BRAND</p>
+            <h3 id="heroName" class="serif-title text-lg sm:text-xl font-bold text-ink mt-1">香水名稱</h3>
+            <p id="heroNotes" class="text-xs text-charcoal/85 mt-2 px-2.5 py-1 rounded-md bg-salonBg inline-block border border-brass/20"></p>
+          </div>
+
+          <button type="button" id="btnJumpDetail" class="btn-tap mt-4 w-full py-2.5 rounded-xl text-xs font-bold bg-ink text-salonBg hover:bg-charcoal flex items-center justify-center gap-1.5 shadow-sm">
+            <span>📖 查看這支香水的 15 年調香師完整檔案</span>
+            <span>↓</span>
+          </button>
+        </div>
+
+        <!-- Right: Diagnosis & Spraying Guide -->
+        <div class="lg:col-span-8 space-y-4">
+          <div id="diagnosisCard" class="bg-white rounded-xl p-5 border-l-4 border-brass shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-brass uppercase tracking-wider">👃 15 年專業調香師・今日氣候與情境診斷</span>
+              <span id="overrideTag" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-900">🔄 氣候動態換將</span>
+            </div>
+            <p id="diagnosisText" class="text-sm sm:text-base text-ink leading-relaxed"></p>
+          </div>
+
+          <div class="bg-salonBg rounded-xl p-5 border border-brass/20">
+            <h4 class="serif-title text-base font-bold text-ink mb-3.5" id="sprayHeadline">🎯 今日專屬噴法微調指南</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-white p-3.5 rounded-xl border border-brass/15 shadow-sm">
+                <span class="text-[11px] text-brass font-bold block">1. 建議按壓次數</span>
+                <p id="sprayCount" class="text-sm sm:text-base font-bold text-ink mt-1"></p>
+                <p id="sprayCountSub" class="text-xs text-charcoal/75 mt-1"></p>
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-brass/15 shadow-sm">
+                <span class="text-[11px] text-brass font-bold block">2. 噴灑部位與距離</span>
+                <p id="spraySpot" class="text-sm font-bold text-ink mt-1"></p>
+                <p id="spraySpotSub" class="text-xs text-charcoal/75 mt-1"></p>
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-brass/15 shadow-sm">
+                <span class="text-[11px] text-brass font-bold block">3. 衣物與空間延伸建議</span>
+                <p id="sprayCloth" class="text-sm font-bold text-ink mt-1"></p>
+                <p id="sprayClothSub" class="text-xs text-charcoal/75 mt-1"></p>
+              </div>
+            </div>
+
+            <div id="altAdviceBox" class="mt-4 pt-3.5 border-t border-brass/20 text-xs sm:text-sm text-charcoal leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 5-BOTTLE ARCHIVE -->
+    <section id="archiveSection" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-brass">15-YEAR PERFUMER ARCHIVE (5 BOTTLES)</span>
+          <h2 class="serif-title text-xl sm:text-2xl font-bold text-ink mt-0.5">
+            📖 15 年調香師典藏檔案庫
+          </h2>
+        </div>
+        <p class="text-xs text-charcoal/75">點擊下方任一分頁，檢視五支比較表、よし雙星對比或單支完整評測</p>
+      </div>
+
+      <!-- 6 Archive Tabs -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="archiveTabGroup">
+        <button type="button" data-tab="OVERVIEW" class="archive-tab-btn btn-tap text-left p-3 rounded-xl border bg-ink text-salonBg border-ink shadow-md">
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/15 font-bold block w-fit mb-1">📊 總覽</span>
+          <p class="serif-title font-bold text-xs sm:text-sm truncate">五支總覽＆DNA</p>
+        </button>
+
+        <button type="button" data-tab="YOSHI_1012" class="archive-tab-btn btn-tap text-left p-3 rounded-xl border bg-white text-ink border-yoshiOrange/50 hover:border-yoshiOrange">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-yoshiOrange text-white font-bold">NEW</span>
+            <span class="text-[11px] font-bold text-yoshiOrange">9.0</span>
+          </div>
+          <p class="serif-title font-bold text-xs sm:text-sm truncate">🍊 よし 1012</p>
+        </button>
+
+        <button type="button" data-tab="MFK_SILVER" class="archive-tab-btn btn-tap text-left p-3 rounded-xl border bg-white text-ink border-brass/30 hover:border-mfkSilver">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-salonSurface text-mfkSilver font-bold">二四/酷暑</span>
+            <span class="text-[11px] font-bold text-brass">9.0</span>
+          </div>
+          <p class="serif-title font-bold text-xs sm:text-sm truncate">🧊 自由之我 銀</p>
+        </button>
+
+        <button type="button" data-tab="SANTAL_DAN_SHA" class="archive-tab-btn btn-tap text-left p-3 rounded-xl border bg-white text-ink border-brass/30 hover:border-redwood">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-salonSurface text-redwood font-bold">一三五/雨天</span>
+            <span class="text-[11px] font-bold text-brass">9.1</span>
+          </div>
+          <p class="serif-title font-bold text-xs sm:text-sm truncate">🪵 東方紅木</p>
+        </button>
+
+        <button type="button" data-tab="ORPHEON" class="archive-tab-btn btn-tap text-left p-3 rounded-xl border bg-white text-ink border-brass/30 hover:border-orpheon">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-salonSurface text-orpheon font-bold">聚餐/晚間</span>
+            <span class="text-[11px] font-bold text-brass">9.2</span>
+          </div>
+          <p class="serif-title font-bold text-xs sm:text-sm truncate">🎷 爵夢 EDP</p>
+        </button>
+
+        <button type="button" data-tab="YOSHI_217" class="archive-tab-btn btn-tap text-left p-3 rounded-xl border bg-white text-ink border-brass/30 hover:border-yoshiGray">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-salonSurface text-yoshiGray font-bold">居家/留白</span>
+            <span class="text-[11px] font-bold text-brass">8.8</span>
+          </div>
+          <p class="serif-title font-bold text-xs sm:text-sm truncate">🪨 よし 2:17</p>
+        </button>
+      </div>
+
+      <!-- Archive Content Body -->
+      <div id="archiveBody" class="salon-card rounded-2xl p-5 sm:p-8 fade-in"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-brass/20 bg-salonSurface/60 py-6 mt-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-charcoal/80">
+      <div><strong class="text-ink">專屬調香師・每日氣候穿香顧問</strong>｜5 支典藏沙龍香氛系統</div>
+      <div class="italic text-ink">「順應天氣與光影穿香，讓氣味成為你最自然的生活質地。」</div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // =========================================================================
+      // 1. APP STATE
+      // =========================================================================
+      const DEFAULT_LOC = { name: "台中市太平區", lat: 24.1265, lon: 120.7153, tag: "預設基地" };
+
+      const locState = {
+        name: DEFAULT_LOC.name,
+        lat: DEFAULT_LOC.lat,
+        lon: DEFAULT_LOC.lon,
+        badge: "🏠 預設基地：台中市太平區"
+      };
+
+      const today = new Date();
+      const initWeekday = today.getDay() === 0 ? 6 : today.getDay() - 1; // 0=Mon ... 6=Sun
+
+      const weatherState = {
+        isLive: true,
+        weekday: initWeekday,
+        temp: 25.0,
+        apparentTemp: 26.0,
+        humidity: 60,
+        tempMin: 18.0,
+        tempMax: 27.0,
+        isRaining: false,
+        desc: "晴時多雲",
+        scenario: "auto"
+      };
+
+      let currentRecKey = "YOSHI_1012";
+      let currentTabKey = "OVERVIEW";
+      let toastTimer = null;
+
+      // =========================================================================
+      // 2. TOAST FEEDBACK
+      // =========================================================================
+      function showToast(msg, icon = "✨") {
+        const box = document.getElementById("toastBox");
+        document.getElementById("toastIcon").textContent = icon;
+        document.getElementById("toastMsg").textContent = msg;
+        box.classList.remove("opacity-0", "translate-y-3");
+        box.classList.add("opacity-100", "translate-y-0");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.remove("opacity-100", "translate-y-0");
+          box.classList.add("opacity-0", "translate-y-3");
+        }, 3000);
+      }
+
+      // =========================================================================
+      // 3. CUSTOM INLINE SVG BOTTLES (5 BOTTLES)
+      // =========================================================================
+      const BOTTLE_SVGS = {
+        YOSHI_1012: `
+          <svg viewBox="0 0 140 190" class="w-full h-full drop-shadow-md">
+            <defs>
+              <linearGradient id="orangeStone" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E89362"/>
+                <stop offset="55%" stop-color="#D97742"/>
+                <stop offset="100%" stop-color="#B05728"/>
+              </linearGradient>
+            </defs>
+            <!-- Warm Orange Rock Plaster Diffuser Cap -->
+            <path d="M46 22 Q54 14 70 15 Q88 14 94 23 L96 48 Q80 51 70 50 Q56 51 44 48 Z" fill="url(#orangeStone)" stroke="#9A4A20" stroke-width="1.2"/>
+            <circle cx="58" cy="28" r="1.5" fill="#F6C3A4" opacity="0.6"/>
+            <circle cx="80" cy="36" r="2" fill="#9A4A20" opacity="0.35"/>
+            <rect x="56" y="50" width="28" height="6" fill="#C4B9AD"/>
+            <!-- Minimalist Glass Bottle -->
+            <rect x="32" y="56" width="76" height="118" rx="8" fill="#FFFDF9" stroke="#D97742" stroke-width="1.8"/>
+            <rect x="36" y="68" width="68" height="100" rx="4" fill="#FBECE1" fill-opacity="0.65"/>
+            <rect x="38" y="86" width="64" height="60" fill="#FFFFFF" stroke="#E5D5C8" stroke-width="1"/>
+            <text x="70" y="106" text-anchor="middle" fill="#1E1E1E" font-family="serif" font-size="11" font-weight="bold">よし 1012</text>
+            <text x="70" y="121" text-anchor="middle" fill="#D97742" font-family="sans-serif" font-size="7.5" font-weight="bold" letter-spacing="1">yoshi 1012</text>
+            <line x1="50" y1="129" x2="90" y2="129" stroke="#E5D5C8" stroke-width="0.8"/>
+            <text x="70" y="140" text-anchor="middle" fill="#6E6B65" font-family="sans-serif" font-size="6">YOSHIHIKO SHINDO</text>
+          </svg>
+        `,
+        YOSHI_217: `
+          <svg viewBox="0 0 140 190" class="w-full h-full drop-shadow-md">
+            <defs>
+              <linearGradient id="cementStone" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#9CA19E"/>
+                <stop offset="55%" stop-color="#6E7370"/>
+                <stop offset="100%" stop-color="#4D514F"/>
+              </linearGradient>
+            </defs>
+            <!-- Cement Gray Plaster Diffuser Cap -->
+            <path d="M46 22 Q55 15 70 16 Q86 15 94 23 L95 48 Q78 51 70 50 Q55 51 45 48 Z" fill="url(#cementStone)" stroke="#4A4E4C" stroke-width="1.2"/>
+            <circle cx="62" cy="30" r="1.5" fill="#C4C9C6" opacity="0.5"/>
+            <rect x="56" y="50" width="28" height="6" fill="#B5B0A8"/>
+            <rect x="32" y="56" width="76" height="118" rx="8" fill="#FBFBF9" stroke="#6E7370" stroke-width="1.8"/>
+            <rect x="36" y="68" width="68" height="100" rx="4" fill="#E9ECEA" fill-opacity="0.65"/>
+            <rect x="38" y="86" width="64" height="60" fill="#FFFFFF" stroke="#D5D2CA" stroke-width="1"/>
+            <text x="70" y="106" text-anchor="middle" fill="#1E1E1E" font-family="serif" font-size="11" font-weight="bold">よし 2:17</text>
+            <text x="70" y="121" text-anchor="middle" fill="#6E7370" font-family="sans-serif" font-size="7.5" font-weight="bold" letter-spacing="1">yoshi 2:17</text>
+            <line x1="50" y1="129" x2="90" y2="129" stroke="#D5D2CA" stroke-width="0.8"/>
+            <text x="70" y="140" text-anchor="middle" fill="#6E6B65" font-family="sans-serif" font-size="6">YOSHIHIKO SHINDO</text>
+          </svg>
+        `,
+        MFK_SILVER: `
+          <svg viewBox="0 0 140 190" class="w-full h-full drop-shadow-md">
+            <defs>
+              <linearGradient id="mfkCap" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E6E9EC"/>
+                <stop offset="50%" stop-color="#9BA4AE"/>
+                <stop offset="100%" stop-color="#57606A"/>
+              </linearGradient>
+            </defs>
+            <rect x="42" y="14" width="56" height="36" rx="4" fill="url(#mfkCap)" stroke="#4A525A" stroke-width="1.5"/>
+            <rect x="48" y="50" width="44" height="7" fill="#7B848E"/>
+            <rect x="26" y="57" width="88" height="118" rx="6" fill="#F4F8FB" stroke="#5A6D7C" stroke-width="2"/>
+            <rect x="32" y="65" width="76" height="102" rx="3" fill="#DDE7F0" fill-opacity="0.5"/>
+            <text x="70" y="102" text-anchor="middle" fill="#1E1E1E" font-family="serif" font-size="11" font-weight="bold">Gentle</text>
+            <text x="70" y="116" text-anchor="middle" fill="#1E1E1E" font-family="serif" font-size="11" font-weight="bold">Fluidity</text>
+            <text x="70" y="132" text-anchor="middle" fill="#5A6D7C" font-family="sans-serif" font-size="7.5" font-weight="bold" letter-spacing="1.5">SILVER</text>
+            <text x="70" y="152" text-anchor="middle" fill="#4A5560" font-family="serif" font-size="6.5">Maison Francis Kurkdjian</text>
+          </svg>
+        `,
+        SANTAL_DAN_SHA: `
+          <svg viewBox="0 0 140 190" class="w-full h-full drop-shadow-md">
+            <ellipse cx="70" cy="34" rx="32" ry="20" fill="#23201E"/>
+            <rect x="52" y="52" width="36" height="6" fill="#C5A059"/>
+            <rect x="28" y="58" width="84" height="116" rx="5" fill="#F9F4EE" stroke="#7E4E38" stroke-width="2"/>
+            <rect x="33" y="68" width="74" height="98" rx="3" fill="#D5A67E" fill-opacity="0.75"/>
+            <rect x="40" y="86" width="60" height="58" rx="2" fill="#181615" stroke="#C5A059" stroke-width="1.5"/>
+            <text x="70" y="104" text-anchor="middle" fill="#D9B87C" font-family="serif" font-size="7">ARMANI / PRIVÉ</text>
+            <text x="70" y="120" text-anchor="middle" fill="#FFFFFF" font-family="serif" font-size="8.5" font-weight="bold">SANTAL</text>
+            <text x="70" y="131" text-anchor="middle" fill="#FFFFFF" font-family="serif" font-size="8.5" font-weight="bold">DĀN SHĀ</text>
+          </svg>
+        `,
+        ORPHEON: `
+          <svg viewBox="0 0 140 190" class="w-full h-full drop-shadow-md">
+            <rect x="49" y="16" width="42" height="34" rx="3" fill="#181818"/>
+            <rect x="53" y="50" width="34" height="6" fill="#2E2E2E"/>
+            <rect x="25" y="56" width="90" height="120" rx="28" fill="#FAF8F2" stroke="#2C3545" stroke-width="2"/>
+            <rect x="31" y="64" width="78" height="104" rx="22" fill="#EFE8D8" fill-opacity="0.7"/>
+            <ellipse cx="70" cy="115" rx="32" ry="40" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/>
+            <text x="70" y="102" text-anchor="middle" fill="#1E1E1E" font-family="serif" font-size="7" letter-spacing="1.5">DIPTYQUE</text>
+            <text x="70" y="118" text-anchor="middle" fill="#2C3545" font-family="serif" font-size="11" font-weight="bold">ORPHÉON</text>
+            <text x="70" y="132" text-anchor="middle" fill="#555" font-family="serif" font-size="6.5">EAU DE PARFUM</text>
+          </svg>
+        `
+      };
+
+      // =========================================================================
+      // 4. 5-BOTTLE PERFUME DATABASE
+      // =========================================================================
+      const PERFUMES = {
+        YOSHI_1012: {
+          id: "YOSHI_1012",
+          isNew: true,
+          color: "#D97742",
+          brand: "進藤喜彥 Yoshihiko Shindo",
+          name: "よし 1012 (yoshi 1012 EDP)",
+          volume: "50ml（暖橘岩石石膏擴香瓶蓋）",
+          style: "清透柑橘木質調",
+          role: "假日白天散步／早午餐咖啡廳／微暖陽光約會",
+          bestTemp: "20°C ～ 31°C（晴朗舒適最佳）",
+          coreNotes: "檸檬、柏樹、乳香、雪松、檀香、玫瑰木",
+          top: "檸檬、柏樹 — 清亮不尖銳的南半球陽光柑橘，揉合帶著微風綠意的乾燥柏樹，像踩在澳洲布里斯本晴朗草地上的第一口深呼吸。",
+          mid: "乳香 — 柔和透明的樹脂氣息把前調的清脆果香收斂得極度圓潤，帶來安定且不具侵略性的呼吸感。",
+          base: "雪松、檀香、玫瑰木 — 與你喜愛的雪松檀香 DNA 無縫接軌，尾韻因玫瑰木的加入顯得比 2:17 更柔和明亮、圓潤貼膚。",
+          perf: { longevity: "6.5 / 10（約 5-6 小時）", projection: "6.0 / 10（輕盈柔和擴散）", twClimate: "★★★★★（台灣春夏秋白天神香，清透不發酸）" },
+          occasions: "假日白天散步 ★★★★★｜早午餐咖啡廳 ★★★★★｜微暖陽光約會 ★★★★☆｜平日輕鬆日 ★★★★☆",
+          imageAttraction: "給人「陽光、溫柔、沒有防備感、生活步調從容」的好感度。相比 MFK 銀的冷冽與 2:17 的安靜，1012 多了一份溫暖明亮的親和力，特別適合白天約會破冰。",
+          sprayGuide: "日常白天噴 2～3 下於手腕與鎖骨；酷暑噴於純棉襯衫領口；【獨門用法】可噴 2 下在「暖橘色岩石石膏瓶蓋」上，直接變身書桌或床頭的質感空間擴香石！",
+          score: "9.0 / 10",
+          quote: "「把南半球布里斯本的晴朗陽光與微風草地，揉進你最熟悉的雪松檀香尾韻裡。」"
+        },
+        MFK_SILVER: {
+          id: "MFK_SILVER",
+          isNew: false,
+          color: "#5A6D7C",
+          brand: "Maison Francis Kurkdjian",
+          name: "自由之我 銀 (Gentle Fluidity Silver)",
+          volume: "35ml",
+          style: "冷冽木質芳香調",
+          role: "平日二四高能會議／酷暑降溫神器",
+          bestTemp: "24°C ～ 36°C（越熱越顯冰透）",
+          coreNotes: "杜松子、肉豆蔻、芫荽籽、琥珀木質、麝香",
+          top: "杜松子、肉豆蔻 — 如加滿碎冰的頂級琴通寧，極度冰涼俐落，瞬間提振專注力。",
+          mid: "芫荽籽、白麝香 — 轉為帶有金屬光澤的乾燥草本與潔淨皂感，透明立體。",
+          base: "琥珀木質、麝香 — 持香怪物級別的冷感木質貼膚尾韻，俐落體面。",
+          perf: { longevity: "9.0 / 10（8-10 小時）", projection: "8.0 / 10（穩定菁英氣場）", twClimate: "★★★★★（極度抗熱抗汗，酷暑首選）" },
+          occasions: "職場重要會議 ★★★★★｜高溫酷暑戶外 ★★★★★｜正式西裝場合 ★★★★★｜約會 ★★★",
+          imageAttraction: "散發「高價值、極度自律、辦事牢靠」的禁慾系菁英魅力，能瞬間建立專業信任感，但自帶禮貌社交距離。",
+          sprayGuide: "平日上班 2～3 下（手腕、後頸）；32°C 以上酷暑 2 下即可，極適合噴於襯衫領口內側。",
+          score: "9.0 / 10",
+          quote: "「追求極致乾淨、做事俐落、自帶高冷菁英氣場的都會質感人士首選。」"
+        },
+        SANTAL_DAN_SHA: {
+          id: "SANTAL_DAN_SHA",
+          isNew: false,
+          color: "#7E4E38",
+          brand: "Armani Privé",
+          name: "東方紅木 (Santal Dan Sha)",
+          volume: "100ml",
+          style: "高訂寧靜木質辛香調",
+          role: "平日一三五深度靜心／濕涼雨天與寒流護盾",
+          bestTemp: "12°C ～ 27°C（親水氣、越涼越深邃）",
+          coreNotes: "佛手柑、小荳蔻、乳香、雪松、檀香",
+          top: "佛手柑、小荳蔻 — 清涼微辛的開場，打破傳統檀香的沉悶老氣，充滿高級呼吸感。",
+          mid: "乳香 — 清透微暖的樹脂茶感，在雨天與微涼空氣中極度療癒安神。",
+          base: "雪松、新喀里多尼亞檀香 — 溫潤帶微奶感的乾淨檀木，築起情緒穩定的靜心結界。",
+          perf: { longevity: "7.5 / 10（6-8 小時）", projection: "6.5 / 10（克制有禮貌）", twClimate: "★★★★☆（冷氣房與濕涼雨天滿分）" },
+          occasions: "深度專注辦公 ★★★★★｜雨天與寒流 ★★★★★｜知性約會 ★★★★☆｜酷暑戶外 ★★☆",
+          imageAttraction: "展現「情緒穩定、內心富足、有深度」的成熟君子魅力，給人極高的心理安全感與信賴度。",
+          sprayGuide: "常規 3 下（手腕內側與後頸）；濕熱天氣減為 2 下。因液體略帶琥珀色，建議避開純白真絲衣物。",
+          score: "9.1 / 10",
+          quote: "「在喧囂世界裡，為自己築起一道沉穩寧靜的私人紅木長廊。」"
+        },
+        ORPHEON: {
+          id: "ORPHEON",
+          isNew: false,
+          color: "#2C3545",
+          brand: "Diptyque Paris",
+          name: "爵夢淡香精 (Orphéon EDP)",
+          volume: "75ml",
+          style: "法式木質花香粉皂調",
+          role: "假日聚餐與晚間約會／微涼氣候拉近距離",
+          bestTemp: "12°C ～ 26°C（微涼與夜晚主場）",
+          coreNotes: "杜松子、茉莉、雪松、零陵香豆",
+          top: "杜松子 — 清脆微醺的琴酒氣泡感，為後續的粉皂香注入靈動骨幹。",
+          mid: "茉莉、乳香脂 — 融合出巴黎復古文藝酒館與頂級法式香皂的潔淨微粉感。",
+          base: "雪松、零陵香豆 — 乾燥鉛筆木屑裹著微甜奶潤粉質，像柔軟毛衣般溫暖親密。",
+          perf: { longevity: "8.5 / 10（7-9 小時）", projection: "7.5 / 10（溫柔包覆感）", twClimate: "★★★☆（秋冬與夜晚滿分，酷暑戶外易悶）" },
+          occasions: "晚間約會 ★★★★★｜第一次約會 ★★★★★｜質感聚餐與酒吧 ★★★★★｜酷暑流汗 ★☆",
+          imageAttraction: "你五支收藏中「異性吸引力與親和力最高」的約會王牌！剛洗完澡的潔淨皂香加上微甜木質，讓人忍不住想靠進你懷裡。",
+          sprayGuide: "涼爽夜晚噴 2～3 下於手腕與耳後；若白天偏暖（28°C+）務必改噴「腰部以下衣服內側」1 下，避免粉感暈香。",
+          score: "9.2 / 10",
+          quote: "「週末卸下職場冷硬武裝、展現法式溫柔與迷人親和力的最佳戰袍。」"
+        },
+        YOSHI_217: {
+          id: "YOSHI_217",
+          isNew: false,
+          color: "#6E7370",
+          brand: "進藤喜彥 Yoshihiko Shindo",
+          name: "よし 2:17 (yoshi 2:17 EDP)",
+          volume: "50ml（水泥灰石膏擴香瓶蓋）",
+          style: "溫潤辛香木質調",
+          role: "假日居家獨處／夜晚放空與極簡留白",
+          bestTemp: "18°C ～ 30°C（室內四季皆宜）",
+          coreNotes: "粉紅胡椒、小荳蔻、杜松果、雪松、檀香",
+          top: "粉紅胡椒、小荳蔻、杜松果 — 輕盈微刺的冷感辛香，像洗淨一週疲憊的氣泡水。",
+          mid: "透明木質草本 — 迅速貼合肌膚，呈現日系極簡、毫無刻意感的自然呼吸感。",
+          base: "雪松、檀香 — 極致貼膚的安靜木質偽體香，純粹為取悅自己而存在。",
+          perf: { longevity: "6.0 / 10（4-5 小時）", projection: "5.0 / 10（極致貼膚偽體香）", twClimate: "★★★★★（清透不暈香，熱天可噴棉質衣領）" },
+          occasions: "假日居家放空 ★★★★★｜睡前侍寢香 ★★★★★｜下樓買咖啡 ★★★★★｜正式大場面 ★★",
+          imageAttraction: "「偽體香」的最高境界。零侵略性、零距離感，適合居家獨處充電或伴侶親密貼近時的安靜陪伴。",
+          sprayGuide: "居家隨心噴 2～3 下於手腕或純棉家居服領口；寒流來時可於剛洗完熱水澡後噴胸口，藉體溫逼出檀香。",
+          score: "8.8 / 10",
+          quote: "「為忙碌的嗅覺留白，在水泥灰的靜謐中享受最純粹的獨處時光。」"
+        }
+      };
+
+      // =========================================================================
+      // 5. DECISION ENGINE (6 SCENARIOS + CLIMATE RULES)
+      // =========================================================================
+      function computeRecommendation() {
+        const { weekday, temp, apparentTemp, humidity, isRaining, scenario } = weatherState;
+        const loc = locState.name;
+        const isWeekend = weekday === 5 || weekday === 6;
+        const is135 = [0, 2, 4].includes(weekday);
+        const dayStr = ["星期一","星期二","星期三","星期四","星期五","星期六","星期日"][weekday];
+
+        let key = "YOSHI_1012";
+        let roleBadge = "今日主戰香";
+        let isOverride = false;
+        let pillText = `${loc} 氣候完美適配`;
+        let pillClass = "bg-emerald-100 text-emerald-900";
+        let diagnosis = "";
+        let sprayCount = "2 ～ 3 下";
+        let sprayCountSub = "穩定持香";
+        let spraySpot = "左右手腕、後頸或鎖骨";
+        let spraySpotSub = "距離皮膚 10～15 公分霧化";
+        let sprayCloth = "可噴於衣物內側延長留香";
+        let sprayClothSub = "織物纖維減緩體溫揮發";
+        let altHtml = "";
+
+        // Determine Logic per Scenario
+        if (scenario === "auto") {
+          if (!isWeekend) {
+            // Weekday Auto
+            if (is135) {
+              if (apparentTemp >= 30) {
+                key = "MFK_SILVER";
+                isOverride = true;
+                roleBadge = "🔄 酷暑動態換將";
+                pillText = `${loc} 體感 ${apparentTemp}°C 抗高溫換將`;
+                pillClass = "bg-rose-100 text-rose-900";
+                diagnosis = `今日為${dayStr}（原定一三五穿東方紅木），但<strong>${loc}</strong>體感高達 <strong>${apparentTemp}°C</strong>，紅木在高溫下易顯悶厚。系統自動啟動氣候換將，改穿 <strong>MFK 自由之我 銀</strong>，以冰塊杜松子為肌膚降溫。`;
+                sprayCount = "2 下（高溫精準控量）";
+                sprayCountSub = "維持 8-10 小時清爽俐落";
+                spraySpot = "左右手腕各 1 下";
+                sprayCloth = "建議噴 1 下於襯衫領口內側";
+                altHtml = `💡 <strong>備選建議：</strong> 若你今日整天待在冷氣房且行程較輕鬆，也可選穿新入手的 <strong>よし 1012</strong> 增添柔和明亮感。`;
+              } else {
+                key = "SANTAL_DAN_SHA";
+                roleBadge = "💼 一三五靜心主戰香";
+                pillText = `${loc} ${temp}°C 沉穩適配`;
+                diagnosis = `今日為${dayStr}，<strong>${loc}</strong>氣溫 ${temp}°C（體感 ${apparentTemp}°C、濕度 ${humidity}%），完美符合你的<strong>一三五東方紅木靜心排程</strong>。小荳蔻與乳香檀木能為你建立情緒穩定的工作結界。`;
+                sprayCount = humidity >= 75 ? "2 下（濕度偏高控量）" : "3 下（標準靜心結界）";
+                sprayCountSub = "溫潤貼膚約 6-8 小時";
+                spraySpot = "手腕內側與後頸";
+                sprayCloth = "適合深色衣物或外套內裡";
+                altHtml = (!isRaining && temp >= 21 && temp <= 27)
+                  ? `☀️ <strong>晴朗彩蛋建議：</strong> 今日氣候溫和晴朗，若工作氣氛較輕鬆，也可以換穿 <strong>進藤喜彥 よし 1012</strong>，享受布里斯本陽光般的檸檬柏樹明亮感！`
+                  : `💡 <strong>備選建議：</strong> 若今日臨時有高強度對外提案，請點擊上方「⚡ 平日會議 (24)」切換為 MFK 自由之我 銀。`;
+              }
+            } else {
+              // Tue / Thu
+              if (isRaining || (temp <= 20 && humidity >= 75)) {
+                key = "SANTAL_DAN_SHA";
+                isOverride = true;
+                roleBadge = "🔄 濕涼雨天換將";
+                pillText = `${loc} 濕涼水氣換將`;
+                pillClass = "bg-indigo-100 text-indigo-900";
+                diagnosis = `今日為${dayStr}（原定二四穿 MFK 銀），但<strong>${loc}</strong>處於濕涼/降雨狀態（${temp}°C、濕度 ${humidity}%）。水氣最能激發 <strong>Armani 東方紅木</strong> 的乳香與檀香深度，建議換穿東方紅木抵禦濕冷。`;
+                sprayCount = "3 下（雨天溫潤包覆）";
+                sprayCountSub = "水氣能讓木質尾韻更迷人";
+                spraySpot = "手腕內側、後頸與胸前";
+                sprayCloth = "適合噴於外套內裡或圍巾";
+                altHtml = `💡 <strong>備選建議：</strong> 若下班後有約會行程，微涼雨夜也極適合補噴 1 下 <strong>Diptyque 爵夢</strong>。`;
+              } else {
+                key = "MFK_SILVER";
+                roleBadge = "⚡ 二四高能主戰香";
+                pillText = `${loc} 菁英銳利氣場`;
+                pillClass = "bg-sky-100 text-sky-900";
+                diagnosis = `今日為${dayStr}，<strong>${loc}</strong>氣溫 ${temp}°C（體感 ${apparentTemp}°C），正是執行<strong>二四 MFK 自由之我 銀</strong>高能出擊排程的時刻。冷冽杜松子與芫荽籽能展現極度清晰的專業氣場。`;
+                sprayCount = apparentTemp >= 30 ? "2 下" : "2 ～ 3 下";
+                sprayCountSub = "長效 8-10 小時無需補香";
+                spraySpot = "手腕各 1 下、後頸 1 下";
+                sprayCloth = "強烈建議噴於襯衫領口內側";
+                altHtml = `💡 <strong>備選建議：</strong> 晚上若有輕鬆聚餐，可於腰際衣服內側補噴 1 下 <strong>Diptyque 爵夢</strong> 柔化職場距離感。`;
+              }
+            }
+          } else {
+            // Weekend Auto
+            if (apparentTemp >= 32) {
+              key = "MFK_SILVER";
+              isOverride = true;
+              roleBadge = "🔄 週末酷暑降溫換將";
+              pillText = `${loc} 體感 ${apparentTemp}°C 酷暑換將`;
+              pillClass = "bg-rose-100 text-rose-900";
+              diagnosis = `週末愉快！目前<strong>${loc}</strong>體感高達 <strong>${apparentTemp}°C</strong>，強烈建議白天外出優先穿上 <strong>MFK 自由之我 銀</strong> 物理降溫，避免其他木質粉調在酷暑中變得悶重。`;
+              sprayCount = "1 ～ 2 下（酷暑清爽）";
+              sprayCountSub = "抗汗不發酸，維持極致潔淨";
+              spraySpot = "手腕與襯衫下擺內側";
+              sprayCloth = "噴於夏日棉麻衣物最持久";
+              altHtml = `☀️ <strong>雙軌參考：</strong> 若想穿 <strong>よし 1012</strong>，請改噴純棉衣領 2 下；傍晚降溫聚餐則可換穿 <strong>Diptyque 爵夢</strong>；居家放空請穿 <strong>よし 2:17</strong>。`;
+            } else if (temp <= 16) {
+              key = "SANTAL_DAN_SHA";
+              isOverride = true;
+              roleBadge = "❄️ 週末寒流保暖換將";
+              pillText = `${loc} ${temp}°C 低溫保暖`;
+              pillClass = "bg-blue-100 text-blue-900";
+              diagnosis = `週末寒流來襲（<strong>${loc}</strong>氣溫 ${temp}°C）！輕盈柑橘調在低溫下較難發散，建議換穿 <strong>Armani 東方紅木</strong>（或 <strong>Diptyque 爵夢</strong>），用溫潤乳香檀木與零陵香豆包覆身心。`;
+              sprayCount = "3 下（寒冬暖香）";
+              sprayCountSub = "搭配厚毛衣與大衣極具質感";
+              spraySpot = "手腕、後頸與毛衣領口";
+              sprayCloth = "極適合噴於羊絨圍巾或大衣內裡";
+              altHtml = `🍷 <strong>雙軌參考：</strong> 晚間約會請選 <strong>Diptyque 爵夢</strong>；洗完熱水澡居家放空可將 <strong>よし 2:17</strong> 噴於溫熱胸口。`;
+            } else if (!isRaining && temp >= 20 && temp <= 31) {
+              key = "YOSHI_1012";
+              roleBadge = "☀️ 週末晴朗陽光主場";
+              pillText = `${loc} ${temp}°C 1012 完美晴天`;
+              pillClass = "bg-orange-100 text-orange-900";
+              diagnosis = `週末好天氣！<strong>${loc}</strong>目前晴朗無雨（${temp}°C，體感 ${apparentTemp}°C），正是你新入手的 <strong>進藤喜彥 よし 1012</strong> 的絕對主場！檸檬與柏樹宛如澳洲布里斯本的陽光草地，清亮溫柔且圓潤貼膚，最適合白天的散步、早午餐與咖啡廳時光。`;
+              sprayCount = "2 ～ 3 下";
+              sprayCountSub = "清透柔和陪伴約 5-6 小時";
+              spraySpot = "左右手腕、鎖骨與耳後";
+              sprayCloth = "可噴 2 下於【暖橘岩石石膏蓋】當桌面擴香";
+              altHtml = `✨ <strong>週末三軌完美分工：</strong> 白天晴朗散步／早午餐 👉 <strong>よし 1012</strong> ｜ 傍晚聚餐／晚間約會 👉 <strong>Diptyque 爵夢</strong> ｜ 深夜居家獨處放空 👉 <strong>よし 2:17</strong>。`;
+            } else {
+              key = "ORPHEON";
+              roleBadge = "🍷 週末微涼／雨天推薦";
+              pillText = `${loc} 適合爵夢溫暖皂香`;
+              pillClass = "bg-indigo-100 text-indigo-900";
+              diagnosis = `今日週末<strong>${loc}</strong>偏涼或有水氣（${temp}°C），<strong>Diptyque 爵夢</strong> 的杜松子與溫暖零陵香豆粉皂感最能襯托慵懶的週末氛圍，拉近與朋友伴侶的距離。`;
+              sprayCount = "2 ～ 3 下";
+              sprayCountSub = "留香 7-9 小時，越夜越迷人";
+              spraySpot = "手腕內側與耳後";
+              sprayCloth = "適合針織衫與外套內側";
+              altHtml = `🏠 <strong>居家參考：</strong> 若今天打算宅在家裡聽音樂放空，請點擊「🏠 假日居家／獨處放鬆」切換為 <strong>よし 2:17</strong>。`;
+            }
+          }
+        } else if (scenario === "focus") {
+          if (apparentTemp >= 30) {
+            key = "MFK_SILVER";
+            isOverride = true;
+            roleBadge = "🔄 靜心日酷暑換將";
+            pillText = `${loc} 體感 ${apparentTemp}°C 高溫換將`;
+            pillClass = "bg-rose-100 text-rose-900";
+            diagnosis = `雖然設定為一三五靜心日，但<strong>${loc}</strong>體感高達 ${apparentTemp}°C，已自動為你換成 <strong>MFK 自由之我 銀</strong> 保持冷靜清透。`;
+            sprayCount = "2 下";
+            spraySpot = "手腕與領口內側";
+            sprayCloth = "適合襯衫內側";
+            altHtml = `💡 若全天待在強冷氣房，仍可依原計畫穿 <strong>東方紅木</strong> 2 下。`;
+          } else {
+            key = "SANTAL_DAN_SHA";
+            roleBadge = "💼 平日靜心主戰香 (135)";
+            pillText = `${loc} 沉穩專注結界`;
+            diagnosis = `為你鎖定 <strong>Armani Privé 東方紅木</strong>！佛手柑與小荳蔻提供清晰呼吸感，乳香與檀香幫助你在喧囂職場中快速進入深度專注的心流狀態。`;
+            sprayCount = humidity >= 75 ? "2 下" : "3 下";
+            sprayCountSub = "溫潤貼膚 6-8 小時";
+            spraySpot = "雙手手腕與後頸";
+            sprayCloth = "適合深色上衣或西裝內裡";
+            altHtml = (!isRaining && temp >= 21 && temp <= 27)
+              ? `☀️ <strong>晴朗微暖加註：</strong> 目前 ${loc} ${temp}°C 非常舒適，若今日工作較輕鬆，也極推薦改穿 <strong>よし 1012</strong> 為平日增添柔和明亮感！`
+              : `💡 遇雨天水氣時，東方紅木的乳香層次會表現得更加深邃動人。`;
+          }
+        } else if (scenario === "meeting") {
+          if (isRaining || (temp <= 20 && humidity >= 75)) {
+            key = "SANTAL_DAN_SHA";
+            isOverride = true;
+            roleBadge = "🔄 會議日濕涼換將";
+            pillText = `${loc} 濕涼雨天切換紅木`;
+            pillClass = "bg-indigo-100 text-indigo-900";
+            diagnosis = `目前<strong>${loc}</strong>濕涼有雨（${temp}°C / 濕度 ${humidity}%），比起冷冽的銀色之水，<strong>Armani 東方紅木</strong> 的沉穩木質更能展現從容不迫的穩重權威感。`;
+            sprayCount = "3 下";
+            spraySpot = "手腕與後頸";
+            sprayCloth = "外套內裡 1 下";
+            altHtml = `⚡ 若會議對象需要極度銳利俐落的第一印象，依然可維持使用 <strong>MFK 自由之我 銀</strong>。`;
+          } else {
+            key = "MFK_SILVER";
+            roleBadge = "⚡ 平日會議高能香 (24)";
+            pillText = `${loc} 菁英專業氣場`;
+            pillClass = "bg-sky-100 text-sky-900";
+            diagnosis = `重要提案與高能會議的唯一首選：<strong>MFK 自由之我 銀</strong>！冰透杜松子與冷冽金屬木質能瞬間建立「思緒清晰、效率極高」的專業印象。`;
+            sprayCount = apparentTemp >= 30 ? "2 下" : "2 ～ 3 下";
+            sprayCountSub = "全天 8-10 小時穩定續航";
+            spraySpot = "左右手腕與後頸";
+            sprayCloth = "襯衫領口內側 1 下，氣場更立體";
+            altHtml = `💡 持香極強，出門噴一次即可撐完整日高強度行程，無需攜帶分裝瓶補噴。`;
+          }
+        } else if (scenario === "weekend_day") {
+          if (apparentTemp >= 32) {
+            key = "MFK_SILVER";
+            isOverride = true;
+            roleBadge = "🔄 白天散步酷暑換將";
+            pillText = `${loc} 體感 ${apparentTemp}°C 酷暑建議`;
+            pillClass = "bg-rose-100 text-rose-900";
+            diagnosis = `目前<strong>${loc}</strong>體感達 <strong>${apparentTemp}°C</strong> 酷暑！戶外烈日下建議改穿 <strong>MFK 自由之我 銀</strong> 降溫；若仍想穿 <strong>よし 1012</strong>，請避開易出汗的頸部，直接噴於純棉衣物領口。`;
+            sprayCount = "2 下（抗暑清爽）";
+            spraySpot = "手腕或純棉衣領";
+            sprayCloth = "若穿 1012 請噴在純棉白 T 領口鎖香";
+            altHtml = `🍊 <strong>暖橘石膏瓶蓋小技巧：</strong> 出門前可順手噴 2 下 <strong>よし 1012</strong> 在瓶子的「暖橘色岩石石膏蓋」上，回家推開門就能聞到布里斯本陽光般的檸檬柏樹木香！`;
+          } else if (temp <= 17 && (isRaining || humidity >= 75)) {
+            key = "SANTAL_DAN_SHA";
+            isOverride = true;
+            roleBadge = "🌧️ 濕冷天氣溫暖換將";
+            pillText = `${loc} ${temp}°C 濕冷換將`;
+            pillClass = "bg-blue-100 text-blue-900";
+            diagnosis = `目前<strong>${loc}</strong>僅 ${temp}°C 且偏濕冷，清透柑橘調較難展開。建議改穿 <strong>Armani 東方紅木</strong> 或 <strong>Diptyque 爵夢</strong>；若想穿 <strong>よし 1012</strong>，請於洗完熱水澡後噴在溫熱肌膚上逼出乳香與玫瑰木尾韻。`;
+            sprayCount = "3 下";
+            spraySpot = "溫熱胸口、後頸與手腕";
+            sprayCloth = "毛衣領口內側";
+            altHtml = `🍊 <strong>暖橘石膏瓶蓋小技巧：</strong> 濕冷天待在室內時，把 <strong>よし 1012</strong> 噴在暖橘岩石石膏瓶蓋上當桌面擴香，能為房間帶來一抹溫暖陽光感。`;
+          } else {
+            key = "YOSHI_1012";
+            roleBadge = "☀️ よし 1012 專屬主場";
+            pillText = `${loc} 陽光散步／早午餐絕配`;
+            pillClass = "bg-orange-100 text-orange-900";
+            diagnosis = `歡迎來到 <strong>進藤喜彥 よし 1012</strong> 的專屬舞台！靈感源自布里斯本南半球陽光草地，清亮的檸檬與柏樹開場，中後調由乳香柔和過渡到雪松、檀香與玫瑰木。在<strong>${loc}</strong>（${temp}°C）的白天散步、吃早午餐或去咖啡廳，它能為你帶來極度溫柔、圓潤且不具侵略性的好感度。`;
+            sprayCount = "2 ～ 3 下";
+            sprayCountSub = "自然貼膚約 5-6 小時";
+            spraySpot = "左右手腕、鎖骨或耳後";
+            spraySpotSub = "距離 15 公分均勻霧化";
+            sprayCloth = "可噴於純棉襯衫領口，同時噴於暖橘石膏蓋擴香";
+            sprayClothSub = "暖橘岩石蓋本身就是極佳的桌面擴香石";
+            altHtml = `🍊 <strong>【獨門加分玩法】：</strong> よし 1012 附帶的<strong>暖橘色岩石石膏瓶蓋</strong>具備天然毛孔吸附力！平時可噴 2～3 下在瓶蓋上，擺放在書桌或床頭櫃，瞬間變身質感沙龍空間擴香。`;
+          }
+        } else if (scenario === "weekend_night") {
+          if (apparentTemp >= 32) {
+            key = "MFK_SILVER";
+            isOverride = true;
+            roleBadge = "🔄 酷暑約會防暈換將";
+            pillText = `${loc} 體感 ${apparentTemp}°C 防悶暈`;
+            pillClass = "bg-rose-100 text-rose-900";
+            diagnosis = `目前<strong>${loc}</strong>體感高達 ${apparentTemp}°C，酷暑中爵夢的零陵香豆粉感容易膨脹悶暈。建議改穿 <strong>MFK 自由之我 銀</strong> 維持清爽；若堅持穿 <strong>Diptyque 爵夢</strong>，請嚴格控制在「腰部以下 1 下」。`;
+            sprayCount = "1 ～ 2 下";
+            spraySpot = "手腕（若穿爵夢改噴腰際/膝後 1 下）";
+            sprayCloth = "避開高體溫的胸口與耳後";
+            altHtml = `🍷 等到太陽下山、進入冷氣充足的餐廳後，再輕輕補噴 1 下 <strong>Diptyque 爵夢</strong> 即可完美發揮。`;
+          } else if (apparentTemp >= 28 && apparentTemp < 32) {
+            key = "ORPHEON";
+            roleBadge = "🍷 聚餐／約會微調模式";
+            pillText = `${loc} 體感 ${apparentTemp}°C 偏暖控量`;
+            pillClass = "bg-amber-100 text-amber-900";
+            diagnosis = `聚餐與晚間約會首選 <strong>Diptyque 爵夢</strong>！但因目前<strong>${loc}</strong>體感 ${apparentTemp}°C 偏暖，請減量噴在腰部兩側衣服內側，避開胸前以免粉感過濃。`;
+            sprayCount = "1 ～ 2 下（偏暖控量）";
+            sprayCountSub = "保留清脆杜松子與乾淨皂香";
+            spraySpot = "腰部兩側衣服內側、手腕外側";
+            sprayCloth = "透過布料過濾粉感更輕透";
+            altHtml = `☀️ <strong>白天偏暖替代方案：</strong> 若這場聚餐約在「白天戶外或非冷氣空間」，建議直接改穿 <strong>進藤喜彥 よし 1012</strong>，完全避免粉感悶暈且同樣溫柔迷人！`;
+          } else {
+            key = "ORPHEON";
+            roleBadge = "🍷 聚餐／晚間約會王牌";
+            pillText = `${loc} ${temp}°C 爵夢滿分主場`;
+            pillClass = "bg-emerald-100 text-emerald-900";
+            diagnosis = `目前<strong>${loc}</strong>（${temp}°C）完美契合 <strong>Diptyque 爵夢 (Orphéon EDP)</strong>！微涼空氣能讓杜松子更清脆，茉莉皂香與雪松零陵香豆化作溫柔的法式擁抱，是拉近距離的最強約會香。`;
+            sprayCount = "2 ～ 3 下";
+            sprayCountSub = "留香 7-9 小時，越夜越迷人";
+            spraySpot = "左右手腕與耳後";
+            sprayCloth = "極適合噴於針織衫與外套內側";
+            altHtml = `💡 若是白天先吃早午餐、晚上接續約會的整日行程，白天可先穿 <strong>よし 1012</strong>，傍晚直接疊噴 1 下 <strong>爵夢</strong>，兩者的雪松底蘊能無縫融合！`;
+          }
+        } else if (scenario === "weekend_home") {
+          if (temp <= 16) {
+            key = "SANTAL_DAN_SHA";
+            isOverride = true;
+            roleBadge = "❄️ 寒流居家暖心換將";
+            pillText = `${loc} ${temp}°C 寒流換將`;
+            pillClass = "bg-blue-100 text-blue-900";
+            diagnosis = `寒流來襲（<strong>${loc}</strong> ${temp}°C），よし 2:17 的輕盈分子在低溫室內容易顯得冷清單薄。建議在家改穿 <strong>Armani 東方紅木</strong> 或 <strong>Diptyque 爵夢</strong>，像蓋上高級羊絨毯般溫暖療癒。`;
+            sprayCount = "2 ～ 3 下";
+            spraySpot = "手腕與居家毛衣領口";
+            sprayCloth = "適合厚棉家居服";
+            altHtml = `🪨 若仍想穿 <strong>よし 2:17</strong>，請於洗完熱水澡體溫最高時噴於胸前與頸窩。`;
+          } else {
+            key = "YOSHI_217";
+            roleBadge = "🏠 假日居家留白首選";
+            pillText = `${loc} 極簡貼膚偽體香`;
+            diagnosis = `在<strong>${loc}</strong>的居家獨處與夜晚放空時刻，交給水泥灰石膏蓋的 <strong>進藤喜彥 よし 2:17</strong>！粉紅胡椒、小荳蔻與杜松果帶來極致透明的空氣感，隨後化為零負擔的雪松檀香偽體香，讓忙碌的嗅覺徹底休息。`;
+            sprayCount = "2 ～ 3 下（隨心無負擔）";
+            sprayCountSub = "貼膚陪伴約 4-5 小時";
+            spraySpot = "手腕內側或純棉家居服領口";
+            sprayCloth = "噴於家居服或枕頭巾可延長留香";
+            altHtml = `☀️ <strong>陽光早晨對照建議：</strong> 若現在是陽光灑進房間的晴朗週末早晨，也可以改噴 <strong>よし 1012</strong>（或噴於暖橘擴香石蓋上），用檸檬柏樹喚醒明亮好心情！`;
+          }
+        }
+
+        // Update UI
+        currentRecKey = key;
+        const p = PERFUMES[key];
+
+        document.getElementById("heroHeadline").textContent = `今日【${loc}】即時氣候穿香決策`;
+        document.getElementById("sprayHeadline").textContent = `🎯 今日專屬噴法微調指南（依 ${loc} 氣溫 ${temp}°C / 體感 ${apparentTemp}°C 訂製）`;
+
+        const pillEl = document.getElementById("climateStatusPill");
+        pillEl.textContent = pillText;
+        pillEl.className = `self-start sm:self-auto text-xs font-bold px-3 py-1 rounded-full ${pillClass}`;
+
+        const badgeEl = document.getElementById("heroRoleBadge");
+        badgeEl.textContent = roleBadge;
+        badgeEl.style.backgroundColor = p.color;
+
+        document.getElementById("heroNewTag").classList.toggle("hidden", !p.isNew);
+        document.getElementById("heroBottleSvg").innerHTML = BOTTLE_SVGS[key];
+        document.getElementById("heroBrand").textContent = p.brand;
+        document.getElementById("heroName").textContent = p.name;
+        document.getElementById("heroNotes").textContent = `核心香材：${p.coreNotes}`;
+
+        document.getElementById("diagnosisCard").style.borderLeftColor = p.color;
+        document.getElementById("overrideTag").classList.toggle("hidden", !isOverride);
+        document.getElementById("diagnosisText").innerHTML = diagnosis;
+
+        document.getElementById("sprayCount").textContent = sprayCount;
+        document.getElementById("sprayCountSub").textContent = sprayCountSub;
+        document.getElementById("spraySpot").textContent = spraySpot;
+        document.getElementById("spraySpotSub").textContent = spraySpotSub;
+        document.getElementById("sprayCloth").textContent = sprayCloth;
+        document.getElementById("sprayClothSub").textContent = sprayClothSub;
+        document.getElementById("altAdviceBox").innerHTML = altHtml;
+      }
+
+      // =========================================================================
+      // 6. RENDER HEADER & ARCHIVE TABS
+      // =========================================================================
+      function renderHeader() {
+        const days = ["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`;
+
+        document.getElementById("locationNameText").textContent = locState.name;
+        document.getElementById("dateWeekdayText").textContent = `${dateStr} (${days[weatherState.weekday]})`;
+        document.getElementById("tempDisplay").textContent = `${weatherState.temp}°C`;
+        document.getElementById("appTempDisplay").textContent = `(體感 ${weatherState.apparentTemp}°C)`;
+        document.getElementById("humidityDisplay").textContent = `${weatherState.humidity}%`;
+        document.getElementById("minMaxDisplay").textContent = `${weatherState.tempMin}° ~ ${weatherState.tempMax}°C`;
+
+        let icon = "☀️";
+        if (weatherState.isRaining) icon = "🌧️";
+        else if (weatherState.apparentTemp >= 32) icon = "🔥";
+        else if (weatherState.temp <= 16) icon = "❄️";
+        else if (weatherState.humidity >= 80) icon = "☁️";
+        document.getElementById("weatherIcon").textContent = icon;
+
+        const badge = document.getElementById("locationSourceBadge");
+        const desc = document.getElementById("weatherDescText");
+        if (weatherState.isLive) {
+          badge.textContent = locState.badge;
+          badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-900/10 text-emerald-900 font-semibold border border-emerald-800/20";
+          desc.textContent = `${weatherState.desc}｜${locState.lat.toFixed(3)}°N, ${locState.lon.toFixed(3)}°E`;
+        } else {
+          badge.textContent = `🎛️ 模擬模式（${locState.name}）`;
+          badge.className = "text-[11px] px-2.5 py-0.5 rounded-full bg-yoshiOrange/15 text-yoshiOrange font-bold border border-yoshiOrange/30";
+          desc.textContent = `模擬：${days[weatherState.weekday]}・${weatherState.temp}°C・${weatherState.isRaining ? '有雨' : '無雨'}`;
+        }
+      }
+
+      function renderArchive() {
+        document.querySelectorAll(".archive-tab-btn").forEach(btn => {
+          const isAct = btn.dataset.tab === currentTabKey;
+          if (isAct) {
+            btn.className = "archive-tab-btn btn-tap text-left p-3 rounded-xl border bg-ink text-salonBg border-ink shadow-md";
+          } else {
+            const borderCol = btn.dataset.tab === "YOSHI_1012" ? "border-yoshiOrange/50 hover:border-yoshiOrange" : "border-brass/30 hover:border-brass";
+            btn.className = `archive-tab-btn btn-tap text-left p-3 rounded-xl border bg-white text-ink ${borderCol}`;
+          }
+        });
+
+        const body = document.getElementById("archiveBody");
+        if (currentTabKey === "OVERVIEW") {
+          body.innerHTML = `
+            <div class="space-y-7 fade-in">
+              <div class="border-b border-brass/20 pb-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-brass">5-BOTTLE WARDROBE MATRIX & SCENT DNA</span>
+                <h3 class="serif-title text-xl sm:text-2xl font-bold text-ink mt-1">五支典藏香水橫向比較表 ＆ 進藤喜彥雙星對比</h3>
+                <p class="text-xs sm:text-sm text-charcoal/80 mt-1">隨著 <strong>よし 1012</strong> 的加入，你的「雪松・檀香・清冷辛香」木質衣櫥正式補齊最後一塊拼圖——晴朗陽光的假日白天！</p>
+              </div>
+
+              <!-- 5-Bottle Table -->
+              <div class="overflow-x-auto bg-white rounded-xl border border-brass/20">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-ink text-salonBg">
+                      <th class="p-3 font-semibold">香水名稱</th>
+                      <th class="p-3 font-semibold">風格定位</th>
+                      <th class="p-3 font-semibold">核心香材</th>
+                      <th class="p-3 font-semibold">最適溫度</th>
+                      <th class="p-3 font-semibold">角色分工</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-salonSurface">
+                    <tr class="bg-yoshiOrange/5">
+                      <td class="p-3 font-bold text-ink">🍊 よし 1012 <span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-yoshiOrange text-white">NEW</span></td>
+                      <td class="p-3">清透柑橘木質調</td>
+                      <td class="p-3">檸檬、柏樹、乳香、雪松、檀香、玫瑰木</td>
+                      <td class="p-3 font-medium">20°C ~ 31°C</td>
+                      <td class="p-3 text-yoshiOrange font-semibold">假日白天散步／早午餐／輕鬆日</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-bold text-ink">🧊 MFK 自由之我 銀</td>
+                      <td class="p-3">冷冽木質芳香調</td>
+                      <td class="p-3">杜松子、肉豆蔻、芫荽籽、琥珀木質</td>
+                      <td class="p-3 font-medium">24°C ~ 36°C</td>
+                      <td class="p-3 text-mfkSilver font-semibold">平日二四會議／酷暑降溫神器</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-bold text-ink">🪵 Armani 東方紅木</td>
+                      <td class="p-3">高訂寧靜木質辛香</td>
+                      <td class="p-3">佛手柑、小荳蔻、乳香、雪松、檀香</td>
+                      <td class="p-3 font-medium">12°C ~ 27°C</td>
+                      <td class="p-3 text-redwood font-semibold">平日一三五靜心／雨天寒流護盾</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-bold text-ink">🎷 Diptyque 爵夢</td>
+                      <td class="p-3">法式木質花香粉皂</td>
+                      <td class="p-3">杜松子、茉莉、雪松、零陵香豆</td>
+                      <td class="p-3 font-medium">12°C ~ 26°C</td>
+                      <td class="p-3 text-orpheon font-semibold">假日聚餐／晚間約會拉近距離</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-bold text-ink">🪨 よし 2:17</td>
+                      <td class="p-3">溫潤辛香木質調</td>
+                      <td class="p-3">粉紅胡椒、小荳蔻、杜松果、雪松、檀香</td>
+                      <td class="p-3 font-medium">18°C ~ 30°C</td>
+                      <td class="p-3 text-yoshiGray font-semibold">假日居家獨處／夜晚極簡留白</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Visual Comparison Card: 1012 vs 2:17 -->
+              <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-r from-[#FDF3EC] via-white to-[#F2F4F3] border border-brass/25 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-brass/20">
+                  <h4 class="serif-title text-base sm:text-lg font-bold text-ink">🌗 進藤喜彥雙星對比：よし 1012（暖橘蓋） vs よし 2:17（水泥灰蓋）</h4>
+                  <span class="text-xs px-2.5 py-1 rounded-full bg-ink text-salonBg font-semibold">共同底蘊：乾淨雪松 ＋ 溫潤檀香</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs sm:text-sm">
+                  <div class="bg-white/90 p-4 rounded-xl border-l-4 border-yoshiOrange shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-yoshiOrange text-base serif-title">☀️ よし 1012（暖橘岩石蓋）</span>
+                      <span class="text-[11px] bg-yoshiOrange/15 text-yoshiOrange px-2 py-0.5 rounded font-bold">向外・晴朗白天</span>
+                    </div>
+                    <p><strong>核心差異：</strong>以<strong>檸檬、柏樹、乳香、玫瑰木</strong>為主軸，靈感來自澳洲布里斯本的陽光草地。</p>
+                    <p><strong>氣味個性：</strong>清亮、溫柔、圓潤微暖，像灑滿陽光的木頭桌面，帶有讓人放鬆微笑的親和力。</p>
+                    <p><strong>最佳場合：</strong>假日白天散步、早午餐咖啡廳、微暖陽光約會、平日輕鬆日，並可用暖橘石膏蓋做桌面擴香。</p>
+                  </div>
+
+                  <div class="bg-white/90 p-4 rounded-xl border-l-4 border-yoshiGray shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-yoshiGray text-base serif-title">🌙 よし 2:17（水泥灰石膏蓋）</span>
+                      <span class="text-[11px] bg-yoshiGray/15 text-yoshiGray px-2 py-0.5 rounded font-bold">向內・靜謐居家</span>
+                    </div>
+                    <p><strong>核心差異：</strong>以<strong>粉紅胡椒、小荳蔻、杜松果</strong>開場，沒有柑橘與玫瑰木的甜潤感。</p>
+                    <p><strong>氣味個性：</strong>微冷、極簡、透明貼膚，像深夜兩點十七分的安靜房間，完全不打擾思緒。</p>
+                    <p><strong>最佳場合：</strong>假日居家獨處放空、閱讀聽音樂、下樓買咖啡、洗完澡後的睡前侍寢香。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const p = PERFUMES[currentTabKey];
+        body.innerHTML = `
+          <div class="space-y-6 fade-in">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-brass/20">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-24 bg-salonBg rounded-xl p-1.5 border border-brass/20 flex-shrink-0">${BOTTLE_SVGS[p.id]}</div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-widest text-brass">${p.brand}</span>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full text-white font-semibold" style="background:${p.color}">${p.role}</span>
+                    ${p.isNew ? '<span class="text-[10px] px-2 py-0.5 rounded bg-yoshiOrange text-white font-bold">NEW</span>' : ''}
+                  </div>
+                  <h3 class="serif-title text-xl sm:text-2xl font-bold text-ink mt-1">${p.name}</h3>
+                  <p class="text-xs text-charcoal/80 mt-0.5">${p.volume} ｜ ${p.style} ｜ 最適溫度：${p.bestTemp}</p>
+                </div>
+              </div>
+              <div class="bg-ink text-salonBg px-4 py-2.5 rounded-xl text-center self-start md:self-center">
+                <span class="text-[10px] uppercase tracking-wider opacity-75 block">調香師最終評分</span>
+                <span class="serif-title text-xl font-bold text-brassLight">${p.score}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="bg-white p-5 rounded-xl border border-brass/20 space-y-3">
+                <h4 class="serif-title font-bold text-base text-ink border-b border-salonSurface pb-2">🎵 前中後調實穿感受</h4>
+                <div class="space-y-2.5 text-xs sm:text-sm leading-relaxed">
+                  <div class="p-3 rounded-lg bg-salonBg border-l-4" style="border-color:${p.color}"><strong>前調：</strong>${p.top}</div>
+                  <div class="p-3 rounded-lg bg-salonBg border-l-4 border-brass"><strong>中調：</strong>${p.mid}</div>
+                  <div class="p-3 rounded-lg bg-salonBg border-l-4 border-ink"><strong>後調：</strong>${p.base}</div>
+                </div>
+              </div>
+
+              <div class="bg-white p-5 rounded-xl border border-brass/20 space-y-4">
+                <h4 class="serif-title font-bold text-base text-ink border-b border-salonSurface pb-2">📊 性能表現＆台灣氣候適配</h4>
+                <div class="space-y-2 text-xs sm:text-sm">
+                  <p><strong>● 持香時間：</strong>${p.perf.longevity}</p>
+                  <p><strong>● 擴香程度：</strong>${p.perf.projection}</p>
+                  <p><strong>● 台灣氣候適配：</strong>${p.perf.twClimate}</p>
+                  <div class="p-3 rounded-lg bg-salonBg mt-2">
+                    <strong class="block text-brass text-xs mb-1">適合場合評分：</strong>
+                    <p class="text-xs text-ink">${p.occasions}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white p-5 rounded-xl border border-brass/20 space-y-2.5 text-xs sm:text-sm">
+                <h4 class="serif-title font-bold text-base text-ink border-b border-salonSurface pb-2">✨ 形象與異性吸引力</h4>
+                <p class="leading-relaxed text-ink">${p.imageAttraction}</p>
+              </div>
+
+              <div class="bg-white p-5 rounded-xl border border-brass/20 space-y-2.5 text-xs sm:text-sm">
+                <h4 class="serif-title font-bold text-base text-ink border-b border-salonSurface pb-2">🎯 夏冬噴法微調建議</h4>
+                <p class="leading-relaxed text-ink">${p.sprayGuide}</p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-ink text-salonBg text-center serif-title text-sm sm:text-base tracking-wide">
+              ${p.quote}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        renderHeader();
+        computeRecommendation();
+        renderArchive();
+      }
+
+      // =========================================================================
+      // 7. WEATHER & DUAL-ENGINE GEOLOCATION APIs
+      // =========================================================================
+      function decodeWmo(code, isRain) {
+        if (isRain) return "有雨 / 水氣偏重";
+        if (code === 0) return "晴朗無雲";
+        if (code <= 2) return "晴時多雲";
+        if (code === 3) return "多雲時陰";
+        return "穩定天氣";
+      }
+
+      async function fetchWeather() {
+        document.getElementById("weatherDescText").textContent = `同步 ${locState.name} 即時氣象中...`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${locState.lat}&longitude=${locState.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("Weather API failed");
+          const data = await res.json();
+          const cur = data.current;
+          const daily = data.daily;
+          const isRain = cur.precipitation > 0 || [51,53,55,61,63,65,80,81,82,95,96].includes(cur.weather_code);
+          const now = new Date();
+
+          weatherState.isLive = true;
+          weatherState.weekday = now.getDay() === 0 ? 6 : now.getDay() - 1;
+          weatherState.temp = Math.round(cur.temperature_2m * 10) / 10;
+          weatherState.apparentTemp = Math.round(cur.apparent_temperature * 10) / 10;
+          weatherState.humidity = Math.round(cur.relative_humidity_2m);
+          weatherState.tempMax = Math.round(daily.temperature_2m_max[0] * 10) / 10;
+          weatherState.tempMin = Math.round(daily.temperature_2m_min[0] * 10) / 10;
+          weatherState.isRaining = isRain;
+          weatherState.desc = decodeWmo(cur.weather_code, isRain);
+
+          syncSimulatorInputs();
+          renderAll();
+        } catch (e) {
+          document.getElementById("weatherDescText").textContent = `${locState.name} 離線預設氣候`;
+          renderAll();
+        }
+      }
+
+      async function reverseGeocode(lat, lon) {
+        try {
+          const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=zh-Hant`);
+          if (res.ok) {
+            const d = await res.json();
+            const city = d.city || d.principalSubdivision || "";
+            const dist = d.locality || "";
+            if (city && dist && city !== dist) return `${city}${dist}`;
+            if (dist || city) return dist || city;
+          }
+        } catch (e) {}
+        return `所在座標 (${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E)`;
+      }
+
+      async function detectLocation() {
+        const btn = document.getElementById("btnDetectGps");
+        const notice = document.getElementById("gpsNoticeText");
+        btn.innerHTML = "<span>⏳ 定位中...</span>";
+        showToast("正在偵測裝置位置（GPS ＋ IP 雙重備援）...", "📡");
+
+        // 1. Browser GPS (3s timeout)
+        const gpsResult = await new Promise((resolve) => {
+          if (!navigator.geolocation) return resolve(null);
+          let done = false;
+          const timer = setTimeout(() => { if (!done) { done = true; resolve(null); } }, 3000);
+          navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+              if (done) return;
+              done = true; clearTimeout(timer);
+              const lat = Math.round(pos.coords.latitude * 10000) / 10000;
+              const lon = Math.round(pos.coords.longitude * 10000) / 10000;
+              const name = await reverseGeocode(lat, lon);
+              resolve({ lat, lon, name, method: "GPS 精準定位" });
+            },
+            () => { if (!done) { done = true; clearTimeout(timer); resolve(null); } },
+            { enableHighAccuracy: true, timeout: 2800, maximumAge: 60000 }
+          );
+        });
+
+        let finalLoc = gpsResult;
+
+        // 2. IP Fallback (geojs.io)
+        if (!finalLoc) {
+          try {
+            const r = await fetch("https://get.geojs.io/v1/ip/geo.json");
+            if (r.ok) {
+              const d = await r.json();
+              if (d.latitude && d.longitude) {
+                const lat = Number(d.latitude);
+                const lon = Number(d.longitude);
+                const name = await reverseGeocode(lat, lon);
+                finalLoc = { lat, lon, name, method: "IP 智慧定位" };
+              }
+            }
+          } catch (e) {}
+        }
+
+        btn.innerHTML = "<span>📍 偵測裝置位置</span>";
+
+        if (finalLoc) {
+          locState.name = finalLoc.name;
+          locState.lat = finalLoc.lat;
+          locState.lon = finalLoc.lon;
+          locState.badge = `📡 ${finalLoc.method}：${finalLoc.name}`;
+          notice.textContent = `✅ 已透過【${finalLoc.method}】鎖定：${finalLoc.name} (${finalLoc.lat.toFixed(3)}°N, ${finalLoc.lon.toFixed(3)}°E)`;
+          showToast(`定位成功：${finalLoc.name}，正在同步天氣！`, "📍");
+          await fetchWeather();
+        } else {
+          document.getElementById("locationPanel").classList.remove("hidden");
+          document.getElementById("simulatorPanel").classList.add("hidden");
+          notice.textContent = "🏠 預覽環境阻擋定位權限，已為您保留【台中市太平區】並展開地區切換面板";
+          showToast("預覽視窗限制定位權限，請於下方直接點選或搜尋地區", "🗺️");
+        }
+      }
+
+      async function searchCity() {
+        const q = document.getElementById("citySearchInput").value.trim();
+        const status = document.getElementById("citySearchStatus");
+        if (!q) {
+          status.textContent = "⚠️ 請輸入地區或城市名稱";
+          showToast("請先輸入欲查詢的地區名稱", "⚠️");
+          return;
+        }
+        status.textContent = `⏳ 搜尋「${q}」中...`;
+        try {
+          const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=3&language=zh&format=json`);
+          const data = await res.json();
+          if (!data.results || !data.results.length) {
+            status.textContent = `找不到「${q}」，請嘗試輸入縣市或英文名稱。`;
+            showToast(`找不到「${q}」`, "❓");
+            return;
+          }
+          const top = data.results[0];
+          const display = (top.admin1 && !top.name.includes(top.admin1)) ? `${top.admin1}${top.name}` : top.name;
+          locState.name = display;
+          locState.lat = top.latitude;
+          locState.lon = top.longitude;
+          locState.badge = `📍 搜尋定位：${display}`;
+          status.textContent = `✅ 已切換至：${display}`;
+          document.getElementById("gpsNoticeText").textContent = `✅ 目前鎖定：${display} (${top.latitude.toFixed(3)}°N, ${top.longitude.toFixed(3)}°E)`;
+          showToast(`已切換至【${display}】`, "🗺️");
+          await fetchWeather();
+        } catch (e) {
+          status.textContent = "搜尋失敗，請使用左側快速按鈕。";
+        }
+      }
+
+      function syncSimulatorInputs() {
+        document.getElementById("simWeekday").value = String(weatherState.weekday);
+        document.getElementById("simTemp").value = weatherState.temp;
+        document.getElementById("simAppTemp").value = weatherState.apparentTemp;
+        document.getElementById("simHum").value = weatherState.humidity;
+        document.getElementById("simTempVal").textContent = `${weatherState.temp}°C`;
+        document.getElementById("simAppTempVal").textContent = `${weatherState.apparentTemp}°C`;
+        document.getElementById("simHumVal").textContent = `${weatherState.humidity}%`;
+        const rBtn = document.getElementById("btnToggleRain");
+        if (weatherState.isRaining) {
+          rBtn.textContent = "🌧️ 有雨 / 水氣重";
+          rBtn.className = "btn-tap w-full py-1.5 px-3 rounded-lg text-xs font-bold border border-indigo-400 bg-indigo-100 text-indigo-900";
+        } else {
+          rBtn.textContent = "☀️ 無雨穩定";
+          rBtn.className = "btn-tap w-full py-1.5 px-3 rounded-lg text-xs font-semibold border border-brass/30 bg-salonBg text-charcoal";
+        }
+      }
+
+      // =========================================================================
+      // 8. UNIFIED EVENT BINDINGS (ALL INSIDE DOMContentLoaded)
+      // =========================================================================
+      document.getElementById("btnDetectGps").addEventListener("click", detectLocation);
+
+      const toggleLoc = () => {
+        document.getElementById("simulatorPanel").classList.add("hidden");
+        const p = document.getElementById("locationPanel");
+        const opening = p.classList.contains("hidden");
+        p.classList.toggle("hidden");
+        if (opening) showToast("已開啟地區切換面板", "🗺️");
+      };
+      document.getElementById("btnToggleLoc").addEventListener("click", toggleLoc);
+      document.getElementById("headerLocBtn").addEventListener("click", toggleLoc);
+      document.getElementById("btnCloseLoc").addEventListener("click", () => {
+        document.getElementById("locationPanel").classList.add("hidden");
+      });
+
+      const toggleSim = () => {
+        document.getElementById("locationPanel").classList.add("hidden");
+        const p = document.getElementById("simulatorPanel");
+        const opening = p.classList.contains("hidden");
+        p.classList.toggle("hidden");
+        if (opening) showToast("已開啟氣候模擬器", "🎛️");
+      };
+      document.getElementById("btnToggleSim").addEventListener("click", toggleSim);
+      document.getElementById("btnCloseSim").addEventListener("click", () => {
+        document.getElementById("simulatorPanel").classList.add("hidden");
+      });
+
+      // Preset Locations
+      document.querySelectorAll(".loc-preset-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          locState.name = btn.dataset.locName;
+          locState.lat = Number(btn.dataset.lat);
+          locState.lon = Number(btn.dataset.lon);
+          locState.badge = `📍 已鎖定：${locState.name} (${btn.dataset.tag})`;
+          document.getElementById("gpsNoticeText").textContent = `✅ 目前鎖定：${locState.name} (${locState.lat.toFixed(4)}°N, ${locState.lon.toFixed(4)}°E)`;
+          showToast(`已切換至【${locState.name}】`, "🗺️");
+          await fetchWeather();
+        });
+      });
+
+      document.getElementById("btnSearchCity").addEventListener("click", searchCity);
+      document.getElementById("citySearchInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") searchCity();
+      });
+
+      // Simulator Controls
+      const applySimChange = () => {
+        weatherState.isLive = false;
+        weatherState.weekday = parseInt(document.getElementById("simWeekday").value, 10);
+        weatherState.temp = parseFloat(document.getElementById("simTemp").value);
+        weatherState.apparentTemp = parseFloat(document.getElementById("simAppTemp").value);
+        weatherState.humidity = parseInt(document.getElementById("simHum").value, 10);
+        syncSimulatorInputs();
+        renderAll();
+      };
+      document.getElementById("simWeekday").addEventListener("change", applySimChange);
+      document.getElementById("simTemp").addEventListener("input", applySimChange);
+      document.getElementById("simAppTemp").addEventListener("input", applySimChange);
+      document.getElementById("simHum").addEventListener("input", applySimChange);
+
+      document.getElementById("btnToggleRain").addEventListener("click", () => {
+        weatherState.isLive = false;
+        weatherState.isRaining = !weatherState.isRaining;
+        syncSimulatorInputs();
+        renderAll();
+        showToast(weatherState.isRaining ? "模擬狀態：🌧️ 有雨 / 水氣偏重" : "模擬狀態：☀️ 無雨穩定", weatherState.isRaining ? "🌧️" : "☀️");
+      });
+
+      document.querySelectorAll(".sim-preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          weatherState.isLive = false;
+          const p = btn.dataset.preset;
+          if (p === "sunny_1012") {
+            weatherState.weekday = 5; weatherState.temp = 25; weatherState.apparentTemp = 26; weatherState.humidity = 58; weatherState.isRaining = false;
+            showToast("已套用：☀️ 25°C 晴朗週末（1012 主場）", "🍊");
+          } else if (p === "hot_34") {
+            weatherState.temp = 32; weatherState.apparentTemp = 34; weatherState.humidity = 66; weatherState.isRaining = false;
+            showToast("已套用：🔥 34°C 酷暑高溫", "🔥");
+          } else if (p === "rain_18") {
+            weatherState.temp = 18; weatherState.apparentTemp = 17.5; weatherState.humidity = 88; weatherState.isRaining = true;
+            showToast("已套用：🌧️ 18°C 濕涼雨天", "🌧️");
+          } else if (p === "cold_14") {
+            weatherState.temp = 14; weatherState.apparentTemp = 13; weatherState.humidity = 72; weatherState.isRaining = false;
+            showToast("已套用：❄️ 14°C 寒流低溫", "❄️");
+          }
+          syncSimulatorInputs();
+          renderAll();
+        });
+      });
+
+      document.getElementById("btnResetLive").addEventListener("click", () => {
+        weatherState.scenario = "auto";
+        updateScenarioButtons();
+        showToast(`正在恢復 ${locState.name} 今日即時天氣...`, "🔄");
+        fetchWeather();
+      });
+
+      // 6 Scenario Buttons
+      function updateScenarioButtons() {
+        document.querySelectorAll(".scenario-btn").forEach(btn => {
+          if (btn.dataset.scenario === weatherState.scenario) {
+            btn.className = "scenario-btn btn-tap px-3 py-1.5 rounded-lg text-xs font-bold bg-ink text-salonBg shadow-sm flex items-center gap-1";
+          } else {
+            btn.className = "scenario-btn btn-tap px-2.5 py-1.5 rounded-lg text-xs font-medium text-charcoal hover:bg-white/80 flex items-center gap-1";
+          }
+        });
+      }
+
+      document.querySelectorAll(".scenario-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          weatherState.scenario = btn.dataset.scenario;
+          updateScenarioButtons();
+          computeRecommendation();
+          showToast(`已切換情境：${btn.textContent.trim()}`, "🎯");
+        });
+      });
+
+      // Jump to Archive Detail
+      document.getElementById("btnJumpDetail").addEventListener("click", () => {
+        currentTabKey = currentRecKey;
+        renderArchive();
+        document.getElementById("archiveSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        showToast(`已展開【${PERFUMES[currentRecKey].name}】完整檔案`, "📖");
+      });
+
+      // Archive Tabs
+      document.querySelectorAll(".archive-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentTabKey = btn.dataset.tab;
+          renderArchive();
+          showToast(`檢視檔案：${btn.textContent.trim()}`, "📖");
+        });
+      });
+
+      // Initial Boot
+      syncSimulatorInputs();
+      renderAll();
+      fetchWeather();
+    });
+  </script>
+</body>
+</html>
